@@ -2,6 +2,8 @@ from rest_framework import status
 from rest_framework.authtoken.models import Token
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from user_app import models
 
 from .serializers import RegistrationSerializer
@@ -9,6 +11,7 @@ from .serializers import RegistrationSerializer
 # from rest_framework_simplejwt.tokens import RefreshToken
 
 
+@extend_schema(responses={200: OpenApiTypes.OBJECT})
 @api_view(['GET'])
 def logout_view(request):
     if request.method == 'GET':
@@ -19,6 +22,10 @@ def logout_view(request):
 
 
 
+@extend_schema(
+    request=RegistrationSerializer,
+    responses={201: OpenApiTypes.OBJECT, 400: OpenApiTypes.OBJECT},
+)
 @api_view(['POST'])
 def registeration_view(request):
     

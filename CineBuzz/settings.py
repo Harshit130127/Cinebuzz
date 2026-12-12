@@ -11,6 +11,9 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 from pathlib import Path
+import os
+
+import dj_database_url
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -19,13 +22,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-7i==tp%^+5pzay^u4tiavl-85*a@jqa^-0cq8tcwa$jf51n^t@"
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-insecure-key")
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = os.environ.get(
+    "ALLOWED_HOSTS", "localhost,127.0.0.1,.onrender.com"
+).split(",")
 
 
 # Application definition
@@ -37,16 +40,17 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    
-    # local apps
+    "drf_spectacular",
+    "user_app",
     "watchlist_app",
     "rest_framework",
-    'rest_framework.authtoken',
-    'django_filters', # only applicable on generic views with filtering
+    "rest_framework.authtoken",
+    "django_filters",
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -79,10 +83,10 @@ WSGI_APPLICATION = "CineBuzz.wsgi.application"
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-    }
+    "default": dj_database_url.config(
+        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        conn_max_age=600,
+    )
 }
 
 
@@ -121,6 +125,16 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
@@ -129,34 +143,40 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 
 REST_FRAMEWORK = {
-
-    
-    'DEFAULT_AUTHENTICATION_CLASSES': [
-        #  'rest_framework.authentication.BasicAuthentication',
-        'rest_framework.authentication.TokenAuthentication',
-        
-        # 'rest_framework_simplejwt.authentication.JWTAuthentication',
-        
-    ] ,
-    
-    
-    'DEFAULT_THROTTLE_RATES': {
-        'anon': '50/day',
-        'user': '100/day',
-        'review-create': '50/day',
-        'review-list': '50/day',
-        'review-detail': '60/day',
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.TokenAuthentication",
+    ],
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "50/day",
+        "user": "100/day",
+        "review-create": "50/day",
+        "review-list": "50/day",
+        "review-detail": "60/day",
     },
-    
-    'DEFAULT_FILTER_BACKENDS': ['django_filters.rest_framework.DjangoFilterBackend'],
-    
-   
-
+    "DEFAULT_FILTER_BACKENDS": [
+        "django_filters.rest_framework.DjangoFilterBackend",
+    ],
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 
-
-# SIMPLE_JWT={
-#     'ROTATE_REFRESH_TOKENS': True,
-# }
+SPECTACULAR_SETTINGS = {
+    "TITLE": "CineBuzz — Streaming Catalog & Review REST API",
+    "DESCRIPTION": (
+        "Quick test guide:\n\n"
+        "1. Register at POST /api/accounts/register/ (or log in at POST "
+        "/api/accounts/login/) to get an authentication token.\n"
+        "2. Click the green Authorize button at the top right and enter your token.\n"
+        "3. Browse platforms at /api/watch/stream/ and titles at "
+        "/api/watch/list2/ (filtering, search, pagination), or post a review "
+        "at /api/watch/<id>/reviews/create/."
+    ),
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "SWAGGER_UI_SETTINGS": {"persistAuthorization": True},
+}
 
 

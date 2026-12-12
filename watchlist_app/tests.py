@@ -75,6 +75,18 @@ class WatchListTestCase(APITestCase):
     def test_watchlist_list(self):
         response = self.client.get(reverse('movie-list'))
         self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_watchlist_list2_search_and_filter(self):
+        url = reverse('movie-list2')
+
+        search_response = self.client.get(url, {'search': 'Example'})
+        self.assertEqual(search_response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(search_response.data['results']), 1)
+        self.assertEqual(search_response.data['results'][0]['title'], 'Example Movie')
+
+        filter_response = self.client.get(url, {'Platform__name': 'Netflix'})
+        self.assertEqual(filter_response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(filter_response.data['results']), 1)
     
     def test_watchlist_ind(self):
         response = self.client.get(reverse('movie-detail', args=(self.watchlist.id,)))
