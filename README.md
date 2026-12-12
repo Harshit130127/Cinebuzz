@@ -2,7 +2,7 @@
 
 CineBuzz is a Django REST Framework API for browsing streaming platforms and catalog titles, managing user accounts, and submitting reviews.
 
-**Live Swagger UI:** `https://<your-render-service>.onrender.com/api/docs/`
+**Live Swagger UI:** `https://cinebuzz-api-5xz1.onrender.com/api/docs/`
 
 ## Backend features
 
