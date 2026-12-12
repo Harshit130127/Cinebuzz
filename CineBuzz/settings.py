@@ -164,7 +164,7 @@ REST_FRAMEWORK = {
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "CineBuzz — Streaming Catalog & Review REST API",
+    "TITLE": "CineBuzz - Streaming Catalog & Review REST API",
     "DESCRIPTION": (
         "Quick test guide:\n\n"
         "1. Register at POST /api/accounts/register/ (or log in at POST "
